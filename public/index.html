@@ -1,136 +1,420 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Autoemail — Bulk Draft Creator</title>
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
-<style>
-  :root {
-    color-scheme: light dark;
-    --bg: #f7f7f8;
-    --panel: #ffffff;
-    --border: #e0e0e5;
-    --text: #1a1a1e;
-    --muted: #666;
-    --accent: #3a6ff2;
-    --accent-hover: #2c58d0;
-    --success: #1a8a4a;
-    --error: #c0392b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #17181c;
-      --panel: #212227;
-      --border: #34353b;
-      --text: #eaeaec;
-      --muted: #9a9aa2;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 2rem 1rem;
-  }
-  main {
-    max-width: 720px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  h1 { font-size: 1.4rem; margin: 0; }
-  h2 { font-size: 1rem; margin: 0 0 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-  section {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1.25rem;
-  }
-  .accounts-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
-  .account-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;
-  }
-  .account-row .label { font-size: 0.9rem; display: flex; align-items: center; }
-  .account-row input[type="checkbox"] { margin-right: 0.6rem; width: 16px; height: 16px; flex: none; }
-  .account-row .provider-badge {
-    font-size: 0.7rem; text-transform: uppercase; padding: 0.1rem 0.4rem;
-    border-radius: 4px; background: var(--border); margin-right: 0.5rem;
-  }
-  .connect-buttons { display: flex; gap: 0.5rem; }
-  a.btn, button {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--accent); color: white; border: none; border-radius: 8px;
-    padding: 0.55rem 1rem; font-size: 0.9rem; cursor: pointer; text-decoration: none;
-  }
-  a.btn:hover, button:hover { background: var(--accent-hover); }
-  button.secondary, a.btn.secondary {
-    background: transparent; color: var(--error); border: 1px solid var(--border); padding: 0.3rem 0.6rem; font-size: 0.8rem;
-  }
-  button.secondary:hover { background: rgba(192, 57, 43, 0.1); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  label { display: block; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--muted); }
-  .field { margin-bottom: 1rem; }
-  input[type="text"], select, textarea {
-    width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--bg); color: var(--text); font-size: 0.95rem; font-family: inherit;
-  }
-  textarea#recipients { min-height: 90px; resize: vertical; }
-  #editor { min-height: 160px; background: var(--bg); color: var(--text); }
-  .ql-toolbar { border-radius: 6px 6px 0 0; }
-  .ql-container { border-radius: 0 0 6px 6px; font-size: 0.95rem; }
-  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
-  .validation-errors { color: var(--error); font-size: 0.85rem; margin-top: 0.4rem; }
-  #results { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1rem; }
-  .result-row { font-size: 0.9rem; padding: 0.4rem 0.6rem; border-radius: 6px; }
-  .result-row.success { background: rgba(26, 138, 74, 0.12); color: var(--success); }
-  .result-row.error { background: rgba(192, 57, 43, 0.12); color: var(--error); }
-  .empty-state { color: var(--muted); font-size: 0.9rem; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Autoemail — Bulk Draft Creator</h1>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Autoemail lead console</title>
+    <meta name="description" content="Scrape Craigslist posts for reply contacts, watch the run live, and turn the list into email drafts." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="autoemail, home">
+          <img class="brand-mark" src="/favicon.svg" width="36" height="36" alt="" />
+        </a>
+        <nav class="tabs" aria-label="Sections">
+          <button type="button" data-tab="scraper" class="active">Scraper</button>
+          <button type="button" data-tab="drafts" data-admin-only>Drafts <span class="tabcount" id="draftsDue" hidden></span><span class="tabcount tabcount--reply" id="repliesNew" hidden></span></button>
+          <button type="button" data-tab="analytics" data-admin-only>Analytics</button>
+          <button type="button" data-tab="storage" data-admin-only>Storage</button>
+        </nav>
+        <div class="livestrip" id="livestrip" role="status" aria-label="Run state">
+          <span class="dot" id="bar-dot" aria-hidden="true"></span>
+          <span class="live-state" id="bar-status">Idle</span>
+          <span class="live-alert" id="bar-alert" hidden></span>
+          <span class="live-item"><b id="bar-workers">0/0</b> workers</span>
+          <span class="live-item"><b id="bar-queue">0</b> queued</span>
+          <span class="live-item"><b id="bar-stored">0</b> stored</span>
+          <span class="live-item"><b id="bar-ram">…</b> rss</span>
+        </div>
+        <label class="alerttoggle" data-admin-only title="Desktop notifications in this browser: a new draft to send, and replies. Keep this page open in a tab.">
+          <input type="checkbox" id="alertsToggle" role="switch" />
+          <span class="alerttoggle-track" aria-hidden="true"></span>
+          <span>Desktop alerts</span>
+        </label>
+        <a class="btn btn--quiet btn--sm signout" id="adminLink" href="/admin" title="Session management (admin password)">Admin</a>
+      </header>
 
-  <section id="accounts-section">
-    <h2>Connected Accounts</h2>
-    <div id="accounts-list" class="accounts-list"></div>
-    <div id="account-errors" class="validation-errors"></div>
-    <div class="connect-buttons">
-      <a class="btn" href="/oauth/google/connect">Connect Google Account</a>
-      <a class="btn" href="/oauth/microsoft/connect">Connect Microsoft Account</a>
+      <main class="main" id="main">
+        <!-- SCRAPER -->
+        <section id="scraper" class="tab active" aria-label="Scraper">
+          <div class="tracerwrap">
+            <div class="tracer compact" id="tracer">
+              <div class="stat stat-lead" id="stat-status">
+                <span class="k">Status</span><span class="v" id="t-status">Idle</span>
+              </div>
+              <div class="stat" id="stat-rate" title="Share of the last post visits that caught a relay, phone or email">
+                <span class="k">Success rate</span><span class="stat-vrow"><span class="v mono" id="t-rate">…</span><span class="stat-why" id="t-rate-why" hidden></span></span>
+              </div>
+              <div class="stat"><span class="k">Workers</span><span class="v mono" id="t-workers">0 / 0</span></div>
+              <div class="stat"><span class="k">Queue pending</span><span class="v mono" id="t-queue">0 / 0</span></div>
+              <div class="stat"><span class="k">New posts waiting</span><span class="v mono" id="t-newq" title="Posts not in the contact list yet. Workers always take these first.">0</span></div>
+              <div class="stat stat-ok"><span class="k">Stored contacts</span><span class="v mono" id="t-stored">0</span></div>
+              <div class="stat stat-ok"><span class="k">Relays caught</span><span class="v mono" id="t-relays">0</span></div>
+              <div class="stat stat-bad"><span class="k">Gated by captcha</span><span class="v mono" id="t-gated">0</span></div>
+              <div class="stat"><span class="k">Proxies usable</span><span class="v mono" id="t-proxu">0</span></div>
+              <div class="stat"><span class="k">Attempts</span><span class="v mono" id="t-attempts">0</span></div>
+              <div class="stat"><span class="k">Cycles</span><span class="v mono" id="t-cycles">0</span></div>
+              <div class="stat"><span class="k">Seen (unique)</span><span class="v mono" id="t-seen">0</span></div>
+              <div class="stat"><span class="k">Dropped</span><span class="v mono" id="t-dropped">0</span></div>
+              <div class="stat"><span class="k">Parked</span><span class="v mono" id="t-parked">0</span></div>
+              <div class="stat"><span class="k">Proxies live</span><span class="v mono" id="t-proxlive">0</span></div>
+              <div class="stat"><span class="k">Proxies stored</span><span class="v mono" id="t-proxs">0</span></div>
+              <div class="stat"><span class="k">Proxies cooled</span><span class="v mono" id="t-proxcool">0</span></div>
+              <div class="stat"><span class="k">Proxy fresh queue</span><span class="v mono" id="t-proxfresh">0</span></div>
+              <div class="stat"><span class="k">Proxy relax queue</span><span class="v mono" id="t-proxrelax">0</span></div>
+              <div class="stat"><span class="k">Proxy auto refresh</span><span class="v mono" id="t-autoref" title="Hourly, or after 15 min when fewer than 100 verified proxies are usable">…</span></div>
+              <div class="stat"><span class="k">Solver</span><span class="v" id="t-solver">none</span></div>
+              <div class="stat"><span class="k">Contacts in db</span><span class="v mono" id="t-contacts">0</span></div>
+              <div class="stat"><span class="k">Memory rss</span><span class="v mono" id="t-ram">…</span></div>
+              <div class="stat"><span class="k">Heap used</span><span class="v mono" id="t-heap">…</span></div>
+              <div class="stat"><span class="k">Run uptime</span><span class="v mono" id="t-uptime">…</span></div>
+              <div class="stat"><span class="k">Areas / categories</span><span class="v mono" id="t-scope">…</span></div>
+              <button id="tracerToggle" class="tracer-toggle" type="button" aria-expanded="false">All stats</button>
+            </div>
+          </div>
+
+          <details class="setup" id="setup" open>
+            <summary class="setup-summary">
+              <span class="setup-title">Run setup</span>
+              <span class="run-sentence" id="runSentence">Pick areas and categories to start.</span>
+            </summary>
+            <div class="selectors">
+              <div class="field">
+                <label>Areas</label>
+                <div class="ms" id="ms-areas"></div>
+              </div>
+              <div class="field">
+                <label>Categories</label>
+                <div class="ms" id="ms-categories"></div>
+              </div>
+              <div class="field runparams">
+                <label>Run parameters</label>
+                <div class="param-grid">
+                  <label class="p">Query<input id="query" placeholder="optional keywords" /></label>
+                  <label class="p">Workers<input id="concurrency" type="number" min="1" max="30" value="10" /></label>
+                  <label class="p">Max proxies per post<input id="maxProxiesPerPost" type="number" min="10" max="1000" value="100" /></label>
+                  <label class="p">Reply wait (s)<input id="replyWait" type="number" min="4" max="120" value="25" /></label>
+                  <label class="p">Page timeout (s, 0 for none)<input id="pageTimeout" type="number" min="0" max="600" value="60" /></label>
+                  <label class="p">Loop delay (s)<input id="cycleDelay" type="number" min="5" max="600" value="45" /></label>
+                  <label class="p chk"><input type="checkbox" id="loop" /><span>Loop continuously</span></label>
+                  <label class="p chk"><input type="checkbox" id="useProxies" /><span>Use proxy pool</span></label>
+                  <label class="p chk"><input type="checkbox" id="headless" checked /><span>Headless (uncheck to watch the browser)</span></label>
+                </div>
+                <div class="actions">
+                  <button id="startScrape" class="btn btn--primary" type="button">Start scraping</button>
+                  <button id="stopScrape" class="btn btn--quiet" type="button" disabled>Stop</button>
+                  <span class="actions-gap" aria-hidden="true"></span>
+                  <button id="reloadData" class="btn btn--quiet" type="button">Reload stored data</button>
+                  <button id="refreshProxies" class="btn btn--quiet" type="button">Refresh proxies</button>
+                  <button id="dedupe" class="btn btn--quiet" type="button">Dedupe phones</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="ledgerhead">
+            <div class="refreshbar" id="refreshbar">
+              <label class="chkfilter">
+                <input type="checkbox" id="refreshToggle" />
+                <span>Refresh unsent relays</span>
+              </label>
+              <span class="refresh-state" id="r-state">off</span>
+              <span class="refresh-item" id="r-scope" title="Refresh checks only the unsent posts the list below shows (its filters apply)."></span>
+              <span class="refresh-item"><b id="r-fresh">0</b> fresh</span>
+              <span class="refresh-item"><b id="r-unverified">0</b> unverified</span>
+              <span class="refresh-item"><b id="r-expired">0</b> expired</span>
+              <span class="refresh-item"><b id="r-unchecked">0</b> not checked</span>
+              <span class="refresh-item"><b id="r-changes">0</b> relay changes</span>
+              <span class="refresh-item" id="r-sweep"></span>
+            </div>
+
+            <div class="resultsbar">
+              <div class="filters" role="group" aria-label="Sent status">
+                <button type="button" class="filter active" data-filter="all" title="Every listed post, scraped or not">All</button>
+                <button type="button" class="filter" data-filter="scraped" data-admin-only title="Posts whose contact was scraped or filled in">Scraped</button>
+                <button type="button" class="filter" data-filter="unsent" title="All posts not marked sent">Unsent</button>
+                <button type="button" class="filter" data-filter="sent">Sent</button>
+              </div>
+              <label class="locfilter">
+                <span class="sr-only">Category</span>
+                <select id="catFilter"><option value="">All categories</option></select>
+              </label>
+              <label class="locfilter">
+                <span class="sr-only">State</span>
+                <select id="stateFilter"><option value="">All states</option></select>
+              </label>
+              <label class="locfilter city">
+                <span class="sr-only">City or area</span>
+                <input id="cityFilter" type="search" placeholder="City or area" autocomplete="off" />
+              </label>
+              <label class="locfilter phone">
+                <span class="sr-only">Phone number</span>
+                <input id="phoneFilter" type="search" inputmode="tel" placeholder="Phone number" autocomplete="off" />
+              </label>
+              <label class="locfilter">
+                <span class="sr-only">Relay freshness</span>
+                <select id="freshFilter">
+                  <option value="">Any freshness</option>
+                  <option value="fresh">Fresh</option>
+                  <option value="unverified">Unverified</option>
+                  <option value="expired">Expired</option>
+                  <option value="unchecked">Not checked</option>
+                </select>
+              </label>
+              <div class="datefilter" role="group" aria-label="Posted date">
+                <span class="datefilter-k">Posted</span>
+                <input id="dateFrom" type="date" aria-label="Posted on or after" />
+                <span class="datefilter-sep" aria-hidden="true">to</span>
+                <input id="dateTo" type="date" aria-label="Posted on or before" />
+                <button id="dateClear" class="btn btn--quiet btn--sm" type="button" hidden>Any date</button>
+              </div>
+              <label class="chkfilter">
+                <input type="checkbox" id="phoneOnly" />
+                <span>Has phone</span>
+              </label>
+              <span id="rowCount" class="rowcount"></span>
+              <button id="logToggle" class="btn btn--quiet btn--sm" type="button" aria-pressed="true">Hide trace</button>
+            </div>
+          </div>
+
+          <div class="resultsplit" id="resultsplit">
+            <div class="tablewrap">
+              <table id="scrapeTable" class="results-table">
+                <thead>
+                  <tr><th>Sent</th><th>Location</th><th>Posted</th><th>Post</th><th>Relay email</th><th>Checked</th><th>Phones</th><th>Other emails</th><th>Note</th><th><span class="sr-only">Actions</span></th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <div id="emptyState" class="empty">No contacts yet. Pick areas and start a scrape; only posts with a contact land here.</div>
+            </div>
+            <aside class="tracepane" aria-label="Live trace">
+              <div class="tracehead">
+                <span>Live trace</span>
+                <button id="logClear" class="btn btn--quiet btn--sm" type="button">Clear</button>
+              </div>
+              <pre id="scrapeLog" class="tracelog">Waiting for a run…</pre>
+            </aside>
+          </div>
+        </section>
+
+        <!-- DRAFTS -->
+        <section id="drafts" class="tab" aria-label="Drafts" data-admin-only>
+          <div class="draftgrid">
+            <div class="draftside">
+              <aside class="acctpanel">
+                <h2>Connected accounts</h2>
+                <ul id="accounts" class="accounts"></ul>
+                <div class="connect">
+                  <a class="btn btn--quiet" href="/connect/google" id="connectGoogle">Connect Gmail</a>
+                  <a class="btn btn--quiet" href="/connect/microsoft" id="connectMicrosoft">Connect Outlook</a>
+                </div>
+                <p class="connect-note" id="connectNote" hidden></p>
+              </aside>
+            </div>
+            <div class="draftmain">
+              <section class="autopanel" aria-labelledby="autoHead">
+                <div class="autohead">
+                  <h2 id="autoHead">Automatic drafts</h2>
+                  <span class="auto-state" id="autoState">Off</span>
+                  <button id="autoToggle" class="btn btn--quiet btn--sm" type="button" aria-pressed="false">Turn on</button>
+                </div>
+                <p class="auto-sub">Each post scraped after you turn this on that has an email and no phone gets one draft, from the template of the mailbox chosen below. Nothing is sent.</p>
+                <div class="limits">
+                  <span class="limits-lead">Each mailbox makes at most</span>
+                  <label class="limit"><input id="limitDay" type="number" min="1" max="500" inputmode="numeric" aria-label="Drafts per 24 hours" /> per 24 hours</label>
+                  <span class="limits-and">and</span>
+                  <label class="limit"><input id="limitHour" type="number" min="1" max="500" inputmode="numeric" aria-label="Drafts per hour" /> per hour</label>
+                </div>
+                <div class="autotablewrap">
+                  <table class="autotable">
+                    <thead><tr><th scope="col">Turn</th><th scope="col">Mailbox</th><th scope="col">Template</th><th scope="col">Last hour</th><th scope="col">Last 24 h</th><th scope="col">Why</th></tr></thead>
+                    <tbody id="autoRows"><tr><td colspan="6" class="sub">Connect a Gmail account to assign it a template.</td></tr></tbody>
+                  </table>
+                </div>
+                <details class="rules">
+                  <summary>How the next mailbox is chosen</summary>
+                  <ol>
+                    <li>Only mailboxes with a template, not paused, and under both limits above.</li>
+                    <li>Not the mailbox that made the last draft, while another one has room.</li>
+                    <li>The one with the most drafts left in 24 hours, then the most left this hour, then the one idle longest.</li>
+                    <li>When every mailbox is full, posts wait and the newest is drafted first once one has room.</li>
+                  </ol>
+                </details>
+                <h3 class="recent-head">Recent choices</h3>
+                <ul class="recentlist" id="autoRecent"></ul>
+                <dl class="autostats" id="autoStats"></dl>
+                <p class="auto-msg" id="autoMsg" role="status"></p>
+              </section>
+              <section class="remindpanel" aria-labelledby="remindHead">
+                <div class="remindhead">
+                  <h2 id="remindHead">Drafted emails</h2>
+                  <span class="rowcount" id="remindCount"></span>
+                  <span class="remind-acts">
+                    <button id="repliesSeen" class="btn btn--quiet btn--sm" type="button" hidden>Mark replies read</button>
+                    <button id="remindCheck" class="btn btn--quiet btn--sm" type="button">Check now</button>
+                  </span>
+                </div>
+                <p class="remind-sub" id="remindSub">Drafts made here stay unsent until you send them yourself from Gmail.</p>
+                <p class="remind-sub reply-note" id="replyNote" hidden></p>
+                <ul class="remind-errs" id="remindErrs"></ul>
+                <div class="tablewrap draftswrap">
+                  <table class="drafts-table">
+                    <thead><tr><th scope="col">Status</th><th scope="col">Drafted</th><th scope="col">Post</th><th scope="col">Subject</th><th scope="col">To</th><th scope="col">Mailbox</th></tr></thead>
+                    <tbody id="remindRows"></tbody>
+                  </table>
+                  <div id="remindEmpty" class="empty" hidden>No drafts made yet. Each automatic draft shows up here.</div>
+                </div>
+              </section>
+              <section class="tplpanel" aria-labelledby="tplHead">
+                <div class="tplhead">
+                  <h2 id="tplHead">Templates</h2>
+                  <button id="tplNew" class="btn btn--primary btn--sm" type="button">New template</button>
+                </div>
+                <ul class="tpllist" id="tplList"></ul>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORAGE -->
+        <!-- ANALYTICS -->
+        <section id="analytics" class="tab" aria-label="Analytics" data-admin-only>
+          <div class="an-head">
+            <h2 class="an-title">Analytics</h2>
+            <div class="filters an-range" role="group" aria-label="Range">
+              <button type="button" class="filter" data-days="7">7 days</button>
+              <button type="button" class="filter active" data-days="14">14 days</button>
+              <button type="button" class="filter" data-days="30">30 days</button>
+              <button type="button" class="filter" data-days="90">90 days</button>
+            </div>
+          </div>
+
+          <div class="an-tiles" id="anTiles"></div>
+
+          <div class="an-grid">
+            <figure class="an-card">
+              <figcaption>
+                <h3 class="an-h">Contacts scraped</h3>
+                <p class="an-note">Each day’s scraped contacts, split by whether the post had a phone number.</p>
+              </figcaption>
+              <div class="an-legend" id="anLegendScrape"></div>
+              <div class="an-chart" id="anScrape"></div>
+            </figure>
+            <figure class="an-card">
+              <figcaption>
+                <h3 class="an-h">Drafts made</h3>
+                <p class="an-note">Each day’s automatic drafts: sent since, or still in Drafts.</p>
+              </figcaption>
+              <div class="an-legend" id="anLegendDraft"></div>
+              <div class="an-chart" id="anDraft"></div>
+            </figure>
+          </div>
+
+          <section class="an-card an-tablecard" aria-labelledby="anTableH">
+            <h3 class="an-h" id="anTableH">Every day</h3>
+            <p class="an-note">Newest first.</p>
+            <div class="an-tablescroll" tabindex="0" role="region" aria-labelledby="anTableH">
+              <table class="an-table">
+                <thead>
+                  <tr><th>Day</th><th>Posts seen</th><th>Scraped</th><th>With phone</th><th>With relay</th><th>Drafted</th><th>Drafts sent</th><th>Still in Drafts</th><th>Contacts sent</th><th>Replies</th></tr>
+                </thead>
+                <tbody id="anRows"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="an-tip" id="anTip" role="status" hidden></div>
+        </section>
+
+        <section id="storage" class="tab" aria-label="Storage" data-admin-only>
+          <div class="storagehead">
+            <h2 class="panel-h">Database storage format</h2>
+            <span class="rowcount">On-disk JSON under data/, with live counts</span>
+            <button id="reloadFormat" class="btn btn--quiet btn--sm" type="button">Refresh</button>
+          </div>
+          <pre id="dbFormat" class="result tall"></pre>
+        </section>
+      </main>
     </div>
-  </section>
 
-  <section id="form-section">
-    <h2>Create Drafts</h2>
-    <div class="hint" style="margin-bottom: 1rem;">Recipients are split round-robin across the checked accounts above.</div>
-    <form id="draft-form">
-      <div class="field">
-        <label for="subject">Subject</label>
-        <input type="text" id="subject" required />
-      </div>
-      <div class="field">
-        <label for="editor-label">Mail</label>
-        <div id="editor"></div>
-      </div>
-      <div class="field">
-        <label for="recipients">Sender list (recipients)</label>
-        <textarea id="recipients" placeholder="one@example.com, two@example.com&#10;three@example.com" required></textarea>
-        <div class="hint">One address per line, or comma-separated — both work.</div>
-        <div id="recipient-errors" class="validation-errors"></div>
-      </div>
-      <button type="submit" id="submit-btn">Create Drafts</button>
-    </form>
-    <div id="results"></div>
-  </section>
-</main>
+    <dialog id="tplDialog" class="tpldialog" aria-labelledby="tplDialogTitle">
+      <form id="tplForm" method="dialog" novalidate>
+        <h2 id="tplDialogTitle">New template</h2>
+        <label class="dfield">Name<input id="tplName" type="text" maxlength="80" autocomplete="off" required /></label>
+        <div class="fieldbar" id="fieldBar"><span class="fieldbar-label">Fill from the post</span></div>
+        <label class="dfield">Subject<input id="subject" type="text" maxlength="300" autocomplete="off" required /></label>
+        <label class="dfield">Body<textarea id="tplBody" rows="12" spellcheck="true" required></textarea></label>
+        <p class="dhint">Write it the way it should look in Gmail: every line and blank line stays as typed.</p>
+        <fieldset class="tplboxes">
+          <legend>Use for these mailboxes</legend>
+          <div id="tplBoxes"></div>
+          <p class="dhint">A mailbox uses one template. Ticking it here moves it from its other template.</p>
+        </fieldset>
+        <p class="derr" id="tplErr" role="alert"></p>
+        <div class="dactions">
+          <button id="tplDelete" class="btn btn--quiet btn--sm dangerish" type="button">Delete</button>
+          <span class="dgap"></span>
+          <button id="tplCancel" class="btn btn--quiet" type="button">Cancel</button>
+          <button id="tplSave" class="btn btn--primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-<script src="/app.js"></script>
-</body>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script src="/analytics.js" defer></script>
+    <script>
+      // Blocked by the admin: any API call answering 403 reloads the page,
+      // which then shows the "access turned off" notice.
+      (function () {
+        var orig = window.fetch.bind(window);
+        var leaving = false;
+        window.fetch = function () {
+          return orig.apply(null, arguments).then(function (r) {
+            if (r.status === 403 && !leaving) {
+              leaving = true;
+              location.reload();
+            }
+            return r;
+          });
+        };
+      })();
+      // Load the shared settings (stored on the server, same for every device)
+      // before the app starts, so it opens with them already in place.
+      // Also ask who this is: only an admin sees the Drafts, Analytics and
+      // Storage tabs and posts not scraped yet (the server enforces it too).
+      (function () {
+        var start = function (s, me) {
+          window.__SHARED_SETTINGS__ = s || null;
+          window.__IS_ADMIN__ = !!(me && me.admin);
+          document.documentElement.setAttribute('data-role', window.__IS_ADMIN__ ? 'admin' : 'member');
+          var link = document.getElementById('adminLink');
+          if (link && !window.__IS_ADMIN__) {
+            link.href = '/admin/login?next=%2F';
+            link.textContent = 'Admin sign in';
+            link.title = 'Sign in as admin to see drafts, analytics, storage and posts not scraped yet';
+          }
+          var el = document.createElement('script');
+          el.src = '/app.js';
+          document.body.appendChild(el);
+        };
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+        var get = function (url) {
+          return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+        };
+        Promise.all([get('/api/settings'), get('/api/me')]).then(function (v) { clearTimeout(timer); start(v[0], v[1]); });
+      })();
+    </script>
+  </body>
 </html>

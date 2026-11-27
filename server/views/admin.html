@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sessions · autoemail admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/base.css" />
+    <style>
+      /* Hallmark · Console tokens from /tokens.css · admin sessions */
+      body { font-size: var(--text-sm); line-height: 1.45; }
+      header { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; min-height: 60px; padding: 0 var(--space-lg); background: var(--color-paper-3); border-bottom: var(--rule-hair) solid var(--color-rule); }
+      .mark-link { display: inline-flex; flex: none; border-radius: 9px; }
+      .mark-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+      .mark { width: 36px; height: 36px; border-radius: 9px; }
+      .tag { color: var(--color-muted); font-size: var(--text-xs); }
+      .spacer { flex: 1; }
+      a.btn, button { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-ink); font: 500 var(--text-xs) var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+      a.btn:hover, button:hover { background: var(--color-paper-3); }
+      a.btn:active, button:active { transform: translateY(1px); }
+      a.btn:focus-visible, button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+      button.danger { border-color: var(--color-bad); color: var(--color-bad); }
+      button.danger:hover { background: var(--color-bad-soft); }
+      main { padding: var(--space-lg) var(--space-lg) var(--space-xl); max-width: 1400px; margin: 0 auto; }
+      .bar { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-md); }
+      h1 { font-size: var(--text-xl); margin: 0; }
+      .count { color: var(--color-muted); }
+      .wrap { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 760px; }
+      th, td { text-align: left; padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; }
+      th { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); border-bottom-color: var(--color-rule-2); }
+      tr:last-child td { border-bottom: 0; }
+      .role { display: inline-block; padding: 0 var(--space-xs); border-radius: 4px; font-size: var(--text-xs); font-weight: 500; border: var(--rule-hair) solid var(--color-rule); }
+      .role.admin { background: var(--color-accent-soft); color: var(--color-ink); border-color: var(--color-accent); }
+      .role.user { background: var(--color-paper-3); color: var(--color-muted); }
+      .you { margin-left: var(--space-xs); font-size: var(--text-xs); color: var(--color-ok); font-weight: 500; }
+      .mono { font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums slashed-zero; }
+      .dim { color: var(--color-muted); font-size: var(--text-xs); display: block; }
+      .empty { padding: var(--space-xl); text-align: center; color: var(--color-muted); }
+      .msg { min-height: 1lh; color: var(--color-muted); margin-top: var(--space-sm); }
+      .note { color: var(--color-muted); font-size: var(--text-xs); max-width: 70ch; }
+      .note b { color: var(--color-ink-2); font-weight: 500; }
+      .acts { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+      .badge-blocked { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: 4px; font-size: var(--text-xs); font-weight: 500; color: var(--color-bad); border: var(--rule-hair) solid var(--color-bad); }
+      tr.is-blocked td { background: var(--color-bad-soft); }
+      @media (max-width: 600px) { header, main { padding-left: var(--space-md); padding-right: var(--space-md); } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="mark-link" href="/" aria-label="autoemail, home"><img class="mark" src="/favicon.svg" width="36" height="36" alt="" /></a><span class="tag">admin</span>
+      <span class="spacer"></span>
+      <a class="btn" href="/">Open the app</a>
+      <button id="logout" type="button">Sign out</button>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Sessions</h1>
+        <span class="count" id="count"></span>
+        <span class="spacer"></span>
+        <button class="danger" id="revokeOthers" type="button">Sign out other admins</button>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr><th>Who</th><th>Device</th><th>IP</th><th>First seen</th><th>Last active</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>No sessions.</div>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+      <p class="note">Members use the app without a password; every browser gets its own session. <b>Block</b> turns a browser's access off until you unblock it (a browser that clears its cookies comes back as a new member). <b>Remove</b> only forgets the session.</p>
+    </main>
+    <script>
+      (function () {
+        var rowsEl = document.getElementById('rows');
+        var msg = document.getElementById('msg');
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+          });
+        }
+        function device(ua) {
+          ua = ua || '';
+          var os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'macOS'
+            : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
+          var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome'
+            : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+          return br + ' on ' + os;
+        }
+        function ago(iso) {
+          var m = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+          if (m < 1) return 'just now';
+          if (m < 60) return m + 'm ago';
+          if (m < 1440) return Math.floor(m / 60) + 'h ago';
+          var d = Math.floor(m / 1440);
+          return d === 1 ? '1 day ago' : d + ' days ago';
+        }
+        function api(method, url, body) {
+          return fetch(url, {
+            method: method,
+            headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined,
+          }).then(function (r) {
+            if (r.status === 401) location.href = '/admin/login?next=/admin';
+            return r.json();
+          });
+        }
+        function load() {
+          api('GET', '/api/admin/sessions').then(function (d) {
+            var list = d.sessions || [];
+            var members = list.filter(function (s) { return s.role === 'member'; });
+            var blocked = members.filter(function (s) { return s.blocked; }).length;
+            document.getElementById('count').textContent =
+              members.length + ' member' + (members.length === 1 ? '' : 's') + (blocked ? ' (' + blocked + ' blocked)' : '') +
+              ' · ' + (list.length - members.length) + ' admin';
+            document.getElementById('empty').hidden = list.length > 0;
+            rowsEl.innerHTML = list
+              .map(function (s) {
+                var isAdmin = s.role === 'admin';
+                var acts = isAdmin
+                  ? '<button class="danger act" data-act="remove" data-id="' + esc(s.id) + '" type="button">' + (s.current ? 'Sign out' : 'Sign out') + '</button>'
+                  : (s.blocked
+                      ? '<button class="act" data-act="unblock" data-id="' + esc(s.id) + '" type="button">Unblock</button>'
+                      : '<button class="danger act" data-act="block" data-id="' + esc(s.id) + '" type="button">Block</button>') +
+                    '<button class="act" data-act="remove" data-id="' + esc(s.id) + '" type="button">Remove</button>';
+                return (
+                  '<tr' + (s.blocked ? ' class="is-blocked"' : '') + '><td><span class="role ' + (isAdmin ? 'admin' : 'user') + '">' + (isAdmin ? 'admin' : 'member') + '</span>' +
+                  (s.current ? '<span class="you">you</span>' : '') + (s.blocked ? '<span class="badge-blocked">blocked</span>' : '') + '</td>' +
+                  '<td>' + esc(device(s.userAgent)) + '<span class="dim" title="' + esc(s.userAgent) + '">' + esc(String(s.userAgent || '').slice(0, 70)) + '</span></td>' +
+                  '<td class="mono">' + esc(s.ip) + '</td>' +
+                  '<td>' + esc(new Date(s.createdAt).toLocaleString()) + '</td>' +
+                  '<td>' + esc(ago(s.lastSeenAt)) + '<span class="dim">' + esc(new Date(s.lastSeenAt).toLocaleString()) + '</span></td>' +
+                  '<td><div class="acts">' + acts + '</div></td></tr>'
+                );
+              })
+              .join('');
+          });
+        }
+        rowsEl.addEventListener('click', function (e) {
+          var b = e.target.closest('.act');
+          if (!b) return;
+          var id = encodeURIComponent(b.dataset.id);
+          var act = b.dataset.act;
+          var req = act === 'remove'
+            ? api('DELETE', '/api/admin/sessions/' + id)
+            : api('POST', '/api/admin/sessions/' + id + '/block', { blocked: act === 'block' });
+          req.then(function (d) {
+            msg.textContent = !d.ok ? d.error || 'Could not change the session.'
+              : act === 'block' ? 'Blocked. That browser can no longer use the app.'
+              : act === 'unblock' ? 'Unblocked.' : 'Session removed.';
+            load();
+          });
+        });
+        document.getElementById('revokeOthers').addEventListener('click', function () {
+          if (!confirm('Sign out every other admin session?')) return;
+          api('POST', '/api/admin/sessions/sign-out-admins', {}).then(function (d) {
+            msg.textContent = 'Signed out ' + (d.removed || 0) + ' admin session(s).';
+            load();
+          });
+        });
+        document.getElementById('logout').addEventListener('click', function () {
+          fetch('/admin/logout', { method: 'POST' }).then(function () { location.href = '/'; });
+        });
+        load();
+        setInterval(load, 10000);
+      })();
+    </script>
+  </body>
+</html>
